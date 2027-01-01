@@ -1,6 +1,7 @@
 import { waystoneRegex, type WaystoneRegex } from './vendor/waystones/Waystone.Gen'
 import type { RegexLanguage } from './regex-language'
 import { WAYSTONE_MODS_TR } from './tr/waystone-mods-tr'
+import { WAYSTONE_MODS_RU } from './ru/waystone-mods-ru'
 import dangerData from './waystone-danger.json'
 import bonusData from './waystone-rewards.json'
 
@@ -76,7 +77,7 @@ export const WAYSTONE_MODS: WaystoneMod[] = tokensToMods(waystoneRegex)
 export function getWaystoneMods(lang: RegexLanguage = 'en'): WaystoneMod[] {
   if (lang === 'en') return WAYSTONE_MODS
   return WAYSTONE_MODS.map((m) => {
-    const tr = WAYSTONE_MODS_TR[m.id]
+    const tr = (lang === 'ru' ? WAYSTONE_MODS_RU : WAYSTONE_MODS_TR)[m.id]
     if (!tr) return m
     return {
       ...m,

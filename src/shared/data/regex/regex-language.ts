@@ -1,4 +1,4 @@
-export type RegexLanguage = 'en' | 'tr'
+export type RegexLanguage = 'en' | 'tr' | 'ru'
 
 const TR_DIACRITIC_MAP: Record<string, string> = {
   ç: 'c',

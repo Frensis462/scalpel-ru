@@ -37,7 +37,12 @@ export function selectedOptionRegex(
   const position = numericRegexPosition(mod)
   if (!position) return mod.regex
   // Some penalties are listed strongest first, e.g. -(10-3)% maximum resistances.
-  const valueRegex = boundedValue(String(value), String(Math.max(...range)))
+  const bounded = boundedValue(String(value), String(Math.max(...range)))
+  // Russian client searches can contain ordinary item text without advanced
+  // modifier ranges. Match a complete number before either "%" or "(...)".
+  const valueRegex = /[А-Яа-яЁё]/.test(mod.text) && bounded.endsWith('\\(')
+    ? `\\b${bounded.slice(0, -2)}\\b`
+    : bounded
   return position === 'before' ? `${mod.regex}.*${valueRegex}` : `${valueRegex}.*${mod.regex}`
 }
 

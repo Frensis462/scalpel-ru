@@ -2,6 +2,25 @@
 
 Path of Exile's first ever fourth-party tool. An overlay to edit your filter, price check items, generate regex and tons more.
 
+## PoE2 Russian regex
+
+The regex generator supports Russian client text for waystones, tablets,
+relics and vendor filters. Select **RU** in the language chip above the
+generator. The default follows the app language until a language is selected
+manually.
+
+For other items, including Inscribed Ultimatums, open **Custom** and expand
+**Build regex from copied item text**. Paste the item, select the lines and
+optionally provide lines to exclude. The output can be saved using the usual
+preset controls.
+
+Russian modifier text is synchronized from PoE2DB with
+`npm run sync-regex:ru`. The current snapshot translates 31/32 waystone,
+75/86 tablet and 30/31 relic entries. Unmatched entries retain their English
+text and regex. Identical displayed modifiers cannot always be distinguished.
+Fragment selection is adapted from [PoB Redux](https://github.com/pobredux/pob-redux);
+its MIT notice is in `scripts/licenses/pob-redux.txt`.
+
 ## Features
 
 - **Cross Game Support** - One tool, both games. Switch from PoE1 to PoE2 and back by using your hotkey. If you're in the wrong game it will prompt you to restart.

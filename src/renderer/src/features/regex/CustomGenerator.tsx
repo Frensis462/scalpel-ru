@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import type { RegexPreset } from '@shared/types'
 import { loadStorage, useRegexKey } from './mapmods-helpers'
 import type { GeneratorHandle, GeneratorProps } from './generator-types'
+import { CopiedLinesBuilder } from './CopiedLinesBuilder'
+import { usePoeVersion } from '../../shared/poe-version-context'
 
 /** "Custom" regex generator: a free-form textarea. No auto-tags, no qualifier logic,
  *  just a text input whose value is the regex. Persisted to localStorage on change. */
@@ -14,10 +16,12 @@ export const CustomGenerator = forwardRef<GeneratorHandle, GeneratorProps>(funct
     sharedNewChip,
     sharedSavePanel,
     sharedSavedPresets,
+    regexLang,
   },
   ref,
 ) {
   const key = useRegexKey()
+  const poeVersion = usePoeVersion()
   const [value, setValue] = useState<string>(() => loadStorage(key('custom'), '', (s) => s))
 
   useEffect(() => {
@@ -58,6 +62,7 @@ export const CustomGenerator = forwardRef<GeneratorHandle, GeneratorProps>(funct
         {sharedSavePanel}
       </div>
       {sharedSavedPresets}
+      {poeVersion === 2 && <CopiedLinesBuilder lang={regexLang} onApply={setValue} />}
       <div className="flex-1 bg-bg-card" />
     </>
   )

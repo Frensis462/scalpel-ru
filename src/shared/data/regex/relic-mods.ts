@@ -1,6 +1,7 @@
 import { relicRegex, type RelicRegex } from './vendor/relics/Relic.Gen'
 import type { RegexLanguage } from './regex-language'
 import { RELIC_MODS_TR } from './tr/relic-mods-tr'
+import { RELIC_MODS_RU } from './ru/relic-mods-ru'
 
 /** PoE2 relic affix type. Drives the Prefixes / Suffixes display groups. */
 export type RelicAffix = 'PREFIX' | 'SUFFIX'
@@ -42,7 +43,7 @@ export const RELIC_MODS: RelicMod[] = tokensToMods(relicRegex)
 export function getRelicMods(lang: RegexLanguage = 'en'): RelicMod[] {
   if (lang === 'en') return RELIC_MODS
   return RELIC_MODS.map((m) => {
-    const tr = RELIC_MODS_TR[m.id]
+    const tr = (lang === 'ru' ? RELIC_MODS_RU : RELIC_MODS_TR)[m.id]
     if (!tr) return m
     return {
       ...m,

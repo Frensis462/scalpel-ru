@@ -82,10 +82,10 @@ export function RegexGenerator({ settings, update, tryHotkey, initialSaveOpen }:
   const [regexLangOverride, setRegexLangOverride] = usePersistedString<string>(key('regex-lang'), '')
   const regexLang: RegexLanguage =
     poeVersion === 2
-      ? regexLangOverride === 'en' || regexLangOverride === 'tr'
+      ? regexLangOverride === 'en' || regexLangOverride === 'tr' || regexLangOverride === 'ru'
         ? regexLangOverride
-        : appLocale === 'tr'
-          ? 'tr'
+        : appLocale === 'tr' || appLocale === 'ru'
+          ? appLocale
           : 'en'
       : 'en'
   const maxLength = poeRegexMaxLength(poeVersion)
@@ -634,8 +634,9 @@ export function RegexGenerator({ settings, update, tryHotkey, initialSaveOpen }:
               <InfoChip className="!px-[6px]">
                 <button
                   type="button"
-                  onClick={() => setRegexLangOverride(regexLang === 'tr' ? 'en' : 'tr')}
-                  title={m.regex_lang_toggle_title()}
+                  onClick={() => setRegexLangOverride(regexLang === 'en' ? 'ru' : regexLang === 'ru' ? 'tr' : 'en')}
+                  title="English / Русский / Türkçe"
+                  aria-label={`Regex language: ${regexLang.toUpperCase()}`}
                   className="text-[11px] font-bold uppercase tracking-wider border-none bg-transparent cursor-pointer p-0 text-accent"
                 >
                   {regexLang.toUpperCase()}

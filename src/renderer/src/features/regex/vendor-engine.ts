@@ -6,6 +6,11 @@
 import type { VendorSettings } from '@shared/data/regex/vendor-toggles'
 import type { RegexLanguage } from '@shared/data/regex/regex-language'
 import { VENDOR_TOKENS_TR } from '@shared/data/regex/tr/poe2-tokens-tr'
+import { RU_TOKENS } from '@shared/data/regex/ru/tokens'
+
+function vendorTokens(lang: RegexLanguage) {
+  return lang === 'ru' ? RU_TOKENS.vendor : VENDOR_TOKENS_TR
+}
 export type { VendorSettings } from '@shared/data/regex/vendor-toggles'
 
 export function buildVendorRegex(s: VendorSettings, lang: RegexLanguage = 'en'): string {
@@ -33,12 +38,12 @@ export function buildVendorGroupsRegex(groups: VendorSettings[], lang: RegexLang
 }
 
 function itemProperty(s: VendorSettings['itemProperty'], lang: RegexLanguage): (string | null)[] {
-  const t = lang === 'tr' ? VENDOR_TOKENS_TR.itemProperty : { quality: 'y: \\+', sockets: 'ts: S' }
+  const t = lang !== 'en' ? vendorTokens(lang).itemProperty : { quality: 'y: \\+', sockets: 'ts: S' }
   return [s.quality ? t.quality : null, s.sockets ? t.sockets : null].filter((e) => e !== null)
 }
 
 function itemType(s: VendorSettings['itemType'], lang: RegexLanguage): string | null {
-  const t = lang === 'tr' ? VENDOR_TOKENS_TR.rarity : { prefix: 'y: ', rare: 'r', magic: 'm', normal: 'n' }
+  const t = lang !== 'en' ? vendorTokens(lang).rarity : { prefix: 'y: ', rare: 'r', magic: 'm', normal: 'n' }
   const types = [s.rare ? t.rare : null, s.magic ? t.magic : null, s.normal ? t.normal : null].filter((e) => e !== null)
   if (types.length === 0 || types.length === 3) return null
   if (types.length > 1) return `${t.prefix}(${types.join('|')})`
@@ -46,7 +51,11 @@ function itemType(s: VendorSettings['itemType'], lang: RegexLanguage): string | 
 }
 
 function resistances(s: VendorSettings['resistances'], lang: RegexLanguage): string | null {
-  if (lang === 'tr') {
+  if (lang === 'ru') {
+    const types = [s.fire ? 'огню' : '', s.cold ? 'холоду' : '', s.lightning ? 'молнии' : '', s.chaos ? 'хаосу' : ''].filter(Boolean)
+    return types.length ? `к сопротивлению (${types.join('|')})` : null
+  }
+  if (lang !== 'en') {
     const t = VENDOR_TOKENS_TR.resistances
     const res = [
       s.fire ? t.fire : null,
@@ -71,14 +80,18 @@ function movement(s: VendorSettings['movementSpeed'], lang: RegexLanguage): stri
   const move5 = [s.move25 ? '25' : null, s.move15 ? '15' : null].filter((e) => e !== null)
   const numOfSelected = move0.length + move5.length
   if (numOfSelected === 0) return null
-  if (lang === 'tr') {
+  if (lang === 'ru') {
+    const values = [...move0, ...move5].join('|')
+    return `(${values})% повышение скорости передвижения`
+  }
+  if (lang !== 'en') {
     if (numOfSelected === 1) {
-      return `${VENDOR_TOKENS_TR.movementSpeedPrefix}${[move0, move5].join('')}${VENDOR_TOKENS_TR.movementSpeedSuffix}`
+      return `${vendorTokens(lang).movementSpeedPrefix}${[move0, move5].join('')}${vendorTokens(lang).movementSpeedSuffix}`
     }
-    if (numOfSelected === 5) return VENDOR_TOKENS_TR.movementSpeedAll
+    if (numOfSelected === 5) return vendorTokens(lang).movementSpeedAll
     const zeros = move0.length > 1 ? `[${move0.map((e) => e[0]).join('')}]0` : move0.join('|')
     const fives = move5.length > 1 ? `[${move5.map((e) => e[0]).join('')}]5` : move5.join('|')
-    return `${VENDOR_TOKENS_TR.movementSpeedPrefix}(${[zeros, fives].filter((e) => e !== null && e !== '').join('|')})${VENDOR_TOKENS_TR.movementSpeedSuffix}`
+    return `${vendorTokens(lang).movementSpeedPrefix}(${[zeros, fives].filter((e) => e !== null && e !== '').join('|')})${vendorTokens(lang).movementSpeedSuffix}`
   }
   if (numOfSelected === 1) return `${[move0, move5].join('')}% i.+mov`
   if (numOfSelected === 5) return '\\d+% i.+mov'
@@ -100,8 +113,8 @@ function itemMods(s: VendorSettings['itemMods'], lang: RegexLanguage): (string |
         .join('|')
   const eleString = eleDamage.includes('|') ? `(${eleDamage})` : `${eleDamage}`
 
-  if (lang === 'tr') {
-    const t = VENDOR_TOKENS_TR.itemMods
+  if (lang !== 'en') {
+    const t = vendorTokens(lang).itemMods
     const attributes = [
       s.strength ? t.strength : null,
       s.dexterity ? t.dexterity : null,
@@ -112,7 +125,7 @@ function itemMods(s: VendorSettings['itemMods'], lang: RegexLanguage): (string |
     return [
       s.physical ? t.physical : null,
       s.spellDamage ? t.spellDamage : null,
-      eleDamage ? `\\d ${eleString}.+da` : null,
+      eleDamage ? (lang === 'ru' ? ruElementDamage(s) : `\\d ${eleString}.+da`) : null,
       s.skillLevel ? t.skillLevel : null,
       s.skillLevelMinion ? t.skillLevelMinion : null,
       s.skillLevelMelee ? t.skillLevelMelee : null,
@@ -163,10 +176,16 @@ function itemMods(s: VendorSettings['itemMods'], lang: RegexLanguage): (string |
   ].filter((e) => e !== null)
 }
 
+function ruElementDamage(s: VendorSettings['itemMods']): string | null {
+  const elements = [s.fireDamage ? 'огня' : '', s.coldDamage ? 'холода' : '', s.lightningDamage ? 'молнии' : '', s.chaosDamage ? 'хаосом' : ''].filter(Boolean)
+  const types = s.elemental ? 'стихий' : elements.join('|')
+  return types ? `урона? (от )?(${types})` : null
+}
+
 function itemClass(s: VendorSettings['itemClass'], lang: RegexLanguage): string | null {
   const c =
-    lang === 'tr'
-      ? VENDOR_TOKENS_TR.itemClass
+    lang !== 'en'
+      ? vendorTokens(lang).itemClass
       : {
           amulets: 'am',
           rings: 'ri',
@@ -216,17 +235,17 @@ function itemClass(s: VendorSettings['itemClass'], lang: RegexLanguage): string 
     s.bucklers ? c.bucklers : null,
   ].filter((e) => e !== null)
   if (itemClasses.length === 0) return null
-  const prefix = lang === 'tr' ? VENDOR_TOKENS_TR.itemClassPrefix : 's: '
+  const prefix = lang !== 'en' ? vendorTokens(lang).itemClassPrefix : 's: '
   if (itemClasses.length === 1) return `${prefix}${itemClasses.join('')}`
   return `${prefix}(${itemClasses.join('|')})`
 }
 
 function itemLevel(s: VendorSettings['itemLevel'], lang: RegexLanguage): string | null {
-  return createLevelRangeRegex(s.min, s.max, lang === 'tr' ? VENDOR_TOKENS_TR.itemLevelPrefix : 'm level: ')
+  return createLevelRangeRegex(s.min, s.max, lang !== 'en' ? vendorTokens(lang).itemLevelPrefix : 'm level: ')
 }
 
 function characterLevel(s: VendorSettings['characterLevel'], lang: RegexLanguage): string | null {
-  return createLevelRangeRegex(s.min, s.max, lang === 'tr' ? VENDOR_TOKENS_TR.characterLevelPrefix : 's: level ')
+  return createLevelRangeRegex(s.min, s.max, lang !== 'en' ? vendorTokens(lang).characterLevelPrefix : 's: level ')
 }
 
 function createLevelRangeRegex(min: number, max: number, prefix: string): string | null {

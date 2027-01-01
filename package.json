@@ -25,6 +25,7 @@
     "build-defence-bounds": "node scripts/build-defence-bounds.js",
     "sync-regex": "node scripts/sync-poe-re-data.js",
     "sync-regex:tr": "node scripts/sync-poe2-tr-regex.mjs",
+    "sync-regex:ru": "node scripts/sync-poe2-ru-regex.mjs",
     "sync-prefabs": "node scripts/sync-prefabs.js",
     "sync-league": "node scripts/sync-league-data.js && node scripts/sync-div-map-drops.js",
     "sync-div-map-drops": "node scripts/sync-div-map-drops.js",

@@ -1,5 +1,6 @@
 import type { WaystoneMod, WaystoneRewardId } from '@shared/data/regex/waystone-mods'
 import type { RegexLanguage } from '@shared/data/regex/regex-language'
+import { RU_TOKENS } from '@shared/data/regex/ru/tokens'
 import {
   WAYSTONE_CORRUPTION_TOKENS_TR,
   WAYSTONE_QUALIFIER_TOKENS_TR,
@@ -131,7 +132,7 @@ function buildReviveRegex(revives: WaystoneRevives, lang: RegexLanguage): string
       : numbers.length > 2
         ? `[${numbers[0]}-${numbers[numbers.length - 1]}]`
         : `[${numbers.join('')}]`
-  const prefix = lang === 'tr' ? WAYSTONE_REVIVE_PREFIX_TR : 'le: '
+  const prefix = lang === 'ru' ? RU_TOKENS.revive : lang === 'tr' ? WAYSTONE_REVIVE_PREFIX_TR : 'le: '
   return regex === '' ? '' : `"${prefix}${regex}"`
 }
 
@@ -161,7 +162,7 @@ function buildTierRegex(tier: WaystoneTier, lang: RegexLanguage): string | null 
   // The "er " (or Turkish "me " for "...Kademe N)") prefix pins each token to the
   // waystone name line so a bare `1[0-6]\)` can't false-match other parenthesized
   // numbers, e.g. "Uncut Skill Gem (Level 16)".
-  const tierPrefix = lang === 'tr' ? WAYSTONE_TIER_PREFIX_TR : 'er '
+  const tierPrefix = lang === 'ru' ? RU_TOKENS.tier : lang === 'tr' ? WAYSTONE_TIER_PREFIX_TR : 'er '
   const under10 = regexUnder10 === '' ? '' : `${tierPrefix}${regexUnder10}\\)`
   const over10 = regexOver10 === '' ? '' : `${tierPrefix}${regexOver10}\\)`
   const result = [under10, over10].filter((s) => s !== '').join('|')
@@ -172,7 +173,8 @@ function buildTierRegex(tier: WaystoneTier, lang: RegexLanguage): string | null 
 function modToken(mod: WaystoneMod, value: number | undefined, round10: boolean, over100: boolean): string {
   // The compact crit token matches the damage bonus on line two. A minimum
   // applies to Critical Hit Chance / kritik vuruş şansı on line one.
-  const target = value && mod.id === 355009668 ? { ...mod, regex: mod.translated ? 'ş ş' : 'it ch' } : mod
+  const critToken = /[А-Яа-яЁё]/.test(mod.text) ? 'повышение шанса' : mod.translated ? 'ş ş' : 'it ch'
+  const target = value && mod.id === 355009668 ? { ...mod, regex: critToken } : mod
   return selectedOptionRegex(target, value, (min, max) => generateBoundedValueRegex(min, max, round10, over100))
 }
 
@@ -192,7 +194,7 @@ function buildModifierRegex(
   const wantWithMode = selections.wantMode === 'any' ? wantRegex.join('|') : wantRegex.map((r) => `"${r}"`).join(' ')
 
   const goodSpecial: string[] = []
-  const qualTokens = lang === 'tr' ? WAYSTONE_QUALIFIER_TOKENS_TR : { delirious: 'delir', anyPack: 'al pac' }
+  const qualTokens = lang === 'ru' ? RU_TOKENS.qualifiers : lang === 'tr' ? WAYSTONE_QUALIFIER_TOKENS_TR : { delirious: 'delir', anyPack: 'al pac' }
   if (qualifiers.delirious) goodSpecial.push(qualTokens.delirious)
   if (qualifiers.anyPack) goodSpecial.push(qualTokens.anyPack)
 
@@ -214,7 +216,7 @@ function buildModifierRegex(
 
 function buildCorruptionRegex(corruption: WaystoneCorruption, lang: RegexLanguage): string | null {
   if (corruption.uncorrupted && corruption.corrupted) return null
-  const tokens = lang === 'tr' ? WAYSTONE_CORRUPTION_TOKENS_TR : { corrupted: 'corr', uncorrupted: '!corr' }
+  const tokens = lang === 'ru' ? RU_TOKENS.corruption : lang === 'tr' ? WAYSTONE_CORRUPTION_TOKENS_TR : { corrupted: 'corr', uncorrupted: '!corr' }
   if (corruption.corrupted) return tokens.corrupted
   if (corruption.uncorrupted) return tokens.uncorrupted
   return null
@@ -230,7 +232,7 @@ function buildQuantifierRegexes(
   lang: RegexLanguage,
 ): string[] {
   const out: string[] = []
-  const tokenTable = lang === 'tr' ? WAYSTONE_QUANTIFIER_TOKENS_TR : WAYSTONE_QUANTIFIER_TOKENS
+  const tokenTable = lang === 'ru' ? RU_TOKENS.quantifiers : lang === 'tr' ? WAYSTONE_QUANTIFIER_TOKENS_TR : WAYSTONE_QUANTIFIER_TOKENS
   for (const [key, token] of tokenTable) {
     const value = quantities[key]
     if (!value || value <= 0) continue
@@ -239,7 +241,7 @@ function buildQuantifierRegexes(
     // threshold must still match 3-digit rolls when the toggle is on.
     const num = generateNumberRegex(String(value), round10, over100)
     if (num === '') continue
-    out.push(`"${token}${num}%"`)
+    out.push(lang === 'ru' ? `"${num}%.*${token}"` : `"${token}${num}%"`)
   }
   return out
 }

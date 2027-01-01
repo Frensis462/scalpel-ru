@@ -1,5 +1,6 @@
 import type { TabletMod } from '@shared/data/regex/tablet-mods'
 import type { RegexLanguage } from '@shared/data/regex/regex-language'
+import { RU_TOKENS } from '@shared/data/regex/ru/tokens'
 import { TABLET_TYPE_TOKENS_TR, TABLET_USES_SUFFIX_TR } from '@shared/data/regex/tr/poe2-tokens-tr'
 import { generateBoundedValueRegex } from './waystone-number-regex'
 import { selectedOptionRegex } from './selected-option-regex'
@@ -90,7 +91,7 @@ function typeRegex(type: TabletType, lang: RegexLanguage): string | null {
     !type.expedition
   if (all || none) return null
   const t =
-    lang === 'tr'
+    lang === 'ru' ? RU_TOKENS.tablets : lang === 'tr'
       ? TABLET_TYPE_TOKENS_TR
       : {
           irradiated: 'rra',
@@ -122,6 +123,6 @@ function typeRegex(type: TabletType, lang: RegexLanguage): string | null {
 function usesRemainingRegex(n: number, lang: RegexLanguage): string | null {
   if (n < 1 || n > 18) return null
   const numberRegex = n < 10 ? `(${n === 9 ? '9' : `[${n}-9]`}|1[0-8])` : `(1[${n % 10}-8])`
-  const suffix = lang === 'tr' ? TABLET_USES_SUFFIX_TR : ' us'
+  const suffix = lang === 'ru' ? RU_TOKENS.tabletUses : lang === 'tr' ? TABLET_USES_SUFFIX_TR : ' us'
   return `"${numberRegex}${suffix}"`
 }
